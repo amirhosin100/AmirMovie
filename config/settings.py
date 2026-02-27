@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     # project apps
     'apps.user.apps.UserConfig',
     'apps.movie.apps.MovieConfig',
+    'apps.cinema.apps.CinemaConfig',
     # api
     'rest_framework',
     'rest_framework_simplejwt',
@@ -55,7 +56,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-     'silk.middleware.SilkyMiddleware',
+    'silk.middleware.SilkyMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
