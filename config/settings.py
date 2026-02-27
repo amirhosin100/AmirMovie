@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'apps.user.apps.UserConfig',
     'apps.movie.apps.MovieConfig',
     'apps.cinema.apps.CinemaConfig',
+    'apps.show_time.apps.ShowTimeConfig',
     # api
     'rest_framework',
     'rest_framework_simplejwt',

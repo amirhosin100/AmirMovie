@@ -20,6 +20,11 @@ class Movie(BaseModel):
     title = models.CharField(
         max_length=255,
     )
+    cinemas = models.ManyToManyField(
+        to='cinema.Cinema',
+        through='show_time.ShowTime',
+    )
+
     genres = models.ManyToManyField(
         Genre,
         related_name='movies',

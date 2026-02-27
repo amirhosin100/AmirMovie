@@ -2,7 +2,8 @@ from django.urls import path
 from .views import (
     GenreListCreateView,
     GenreRetrieveUpdateDestroyView,
-    MovieRetrieveUpdateDestroyView,
+    MovieUpdateDestroyView,
+    MovieRetrieveView,
     MovieListCreateView
 )
 
@@ -21,15 +22,18 @@ urlpatterns = [
     ),
     path(
         '<str:movie_id>/update/',
-        MovieRetrieveUpdateDestroyView.as_view(http_method_names=['put', 'patch']),
+        MovieUpdateDestroyView.as_view(http_method_names=['put', 'patch']),
+        name='update'
     ),
     path(
         '<str:movie_id>/delete/',
-        MovieRetrieveUpdateDestroyView.as_view(http_method_names=['delete']),
+        MovieUpdateDestroyView.as_view(http_method_names=['delete']),
+        name='delete'
     ),
     path(
         '<str:movie_id>/retrieve/',
-        MovieRetrieveUpdateDestroyView.as_view(http_method_names=['get']),
+        MovieRetrieveView.as_view(),
+        name='retrieve'
     ),
 
     # Genre
@@ -41,21 +45,21 @@ urlpatterns = [
     path(
         'genre/create/',
         GenreListCreateView.as_view(http_method_names=['post']),
-        name='genre-list'
+        name='genre-create'
     ),
     path(
         'genre/<str:movie_id>/update/',
         GenreRetrieveUpdateDestroyView.as_view(http_method_names=['put', 'patch']),
-        name='genre-list'
+        name='genre-update'
     ),
     path(
         'genre/<str:movie_id>/delete/',
         GenreRetrieveUpdateDestroyView.as_view(http_method_names=['delete']),
-        name='genre-list'
+        name='genre-delete'
     ),
     path(
         'genre/<str:movie_id>/retrieve/',
         GenreRetrieveUpdateDestroyView.as_view(http_method_names=['get']),
-        name='genre-list'
+        name='genre-retrieve'
     ),
 ]

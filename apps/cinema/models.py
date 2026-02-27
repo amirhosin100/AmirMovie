@@ -6,6 +6,10 @@ class Cinema(BaseModel):
     title = models.CharField(
         max_length=100
     )
+    movies = models.ManyToManyField(
+        'movie.Movie',
+        through='show_time.ShowTime'
+    )
 
     description = models.TextField()
 

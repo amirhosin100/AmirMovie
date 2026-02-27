@@ -1,4 +1,5 @@
 from rest_framework import serializers
+
 from apps.cinema.models import Cinema
 
 
@@ -16,8 +17,8 @@ class CinemaListCreateSerializer(serializers.ModelSerializer):
             'created_at',
         )
 
+
 class CinemaDetailSerializer(serializers.ModelSerializer):
-    # TODO add the movies field
     class Meta:
         model = Cinema
         fields = (
