@@ -21,8 +21,7 @@ class ShowTimeCreateView(views.APIView):
     permission_classes = (permissions.IsAdminUser,)
     serializer_class = ShowTimeCreateSerializer
 
-    def post(self, request, *args, **kwargs):
-
+    def post(self, request):
         serializer = ShowTimeCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 

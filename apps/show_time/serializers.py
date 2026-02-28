@@ -1,4 +1,6 @@
 from rest_framework import serializers
+from rest_framework.serializers import ValidationError
+
 from apps.show_time.models import ShowTime
 
 
@@ -30,6 +32,8 @@ class ShowTimeDetailSerializer(serializers.ModelSerializer):
             'empty_seats',
             'normal_seat_price',
             'vip_seat_price',
+            'number_of_normal_seats',
+            'number_of_vip_seats',
             'expired',
             'description'
         )
@@ -37,6 +41,7 @@ class ShowTimeDetailSerializer(serializers.ModelSerializer):
             'cinema',
             'movie',
             'id',
+            'empty_seats',
             'expired',
             'description',
         )
@@ -57,3 +62,13 @@ class ShowTimeCreateSerializer(ShowTimeDetailSerializer):
             'cinema_id',
             'movie_id',
         )
+
+    def validate_number_of_normal_seats(self, value):
+        if value > 200:
+            raise ValidationError("Invalid value for 'number_of_normal_seats' field")
+        return value
+
+    def validate_number_of_vip_seats(self, value):
+        if value > 200:
+            raise ValidationError("Invalid value for 'number_of_vip_seats' field")
+        return value

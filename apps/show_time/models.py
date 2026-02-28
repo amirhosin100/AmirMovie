@@ -33,6 +33,9 @@ class ShowTime(BaseModel):
     normal_seat_price = models.PositiveIntegerField()
     vip_seat_price = models.PositiveIntegerField()
 
+    number_of_normal_seats = models.PositiveSmallIntegerField()
+    number_of_vip_seats = models.PositiveSmallIntegerField()
+
     class Meta:
         db_table = 'show_time'
         ordering = ('-date',)
@@ -43,3 +46,23 @@ class ShowTime(BaseModel):
 
     def __str__(self):
         return f'{self.cinema} - {self.movie} at {self.date}'
+
+    def save(self, *args, **kwargs):
+        self.empty_seats = self.number_of_normal_seats + self.number_of_vip_seats
+
+        self.description['seats'] = {}
+        vs = self.number_of_vip_seats
+
+        for number in range(vs):
+            self.description['seats'][number + 1] = {
+                "is_vip": True,
+                "reserved": False,
+            }
+
+        for number in range(vs, self.empty_seats):
+            self.description['seats'][number + 1] = {
+                "is_vip": False,
+                "reserved": False,
+            }
+
+        super().save(*args, **kwargs)
