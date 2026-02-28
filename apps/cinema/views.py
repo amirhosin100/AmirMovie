@@ -12,7 +12,6 @@ class CinemaListCreateView(generics.ListCreateAPIView):
     queryset = Cinema.objects.all()
     serializer_class = CinemaListCreateSerializer
     permission_classes = (IsAdminOrReadOnly,)
-    lookup_url_kwarg = 'cinema_id'
 
 
 class CinemaDetailUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):

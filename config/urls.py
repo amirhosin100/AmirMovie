@@ -32,6 +32,8 @@ api_urlpatterns = [
     path('movie/',include('apps.movie.urls',namespace='movie')),
 
     path('cinema/',include('apps.cinema.urls',namespace='cinema')),
+
+    path('show-time/',include('apps.show_time.urls',namespace='show_time'))
 ]
 
 urlpatterns = [
