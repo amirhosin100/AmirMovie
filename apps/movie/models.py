@@ -28,6 +28,8 @@ class Movie(BaseModel):
     genres = models.ManyToManyField(
         Genre,
         related_name='movies',
+        blank=True,
+        null=True,
     )
     description = models.TextField(
         max_length=4000,

@@ -33,7 +33,11 @@ api_urlpatterns = [
 
     path('cinema/',include('apps.cinema.urls',namespace='cinema')),
 
-    path('show-time/',include('apps.show_time.urls',namespace='show_time'))
+    path('show-time/',include('apps.show_time.urls',namespace='show_time')),
+
+    path('reservation/user/',include('apps.reservation.urls.user_urls',namespace='user_reservation')),
+
+    path('reservation/admin/',include('apps.reservation.urls.admin_urls',namespace='admin_reservation')),
 ]
 
 urlpatterns = [

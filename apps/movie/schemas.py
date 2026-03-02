@@ -5,7 +5,8 @@ from apps.movie.serializers import MovieDetailSerializer
 from apps.cinema.serializers import CinemaDetailSerializer
 from apps.show_time.serializers import ShowTimeSimpleSerializer
 
-#override classes
+
+# override classes
 class CinemaDetailSchemaSerializer(CinemaDetailSerializer):
     show_times = serializers.SerializerMethodField()
 
@@ -16,11 +17,13 @@ class CinemaDetailSchemaSerializer(CinemaDetailSerializer):
     def get_show_times(self, obj):
         pass
 
+
 class MovieDetailSchemaSerializer(MovieDetailSerializer):
 
     @extend_schema_field(CinemaDetailSchemaSerializer(many=True))
     def get_cinemas(self, obj):
         pass
+
 
 movie_detail_schema = extend_schema(
     responses={
