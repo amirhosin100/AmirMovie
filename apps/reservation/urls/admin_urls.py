@@ -9,5 +9,5 @@ app_name = 'admin_reservation'
 
 urlpatterns = [
     path('list/', ReservationAdminListView.as_view(), name='list'),
-    path('retrieve/<reservation_id>/', ReservationAdminDetailView.as_view(), name='retrieve'),
+    path('<reservation_id>/retrieve/', ReservationAdminDetailView.as_view(), name='retrieve'),
 ]

@@ -1,4 +1,4 @@
-from rest_framework import views, status, permissions
+from rest_framework import views, status, permissions, generics
 from rest_framework.response import Response
 
 from apps.reservation.models import Reservation
@@ -64,3 +64,20 @@ class ReservationUserCreateView(views.APIView):
             serializer.data,
             status=status.HTTP_201_CREATED
         )
+
+
+class ReservationUserListView(generics.ListAPIView):
+    permission_classes = (permissions.IsAuthenticated,)
+    serializer_class = ReservationUserSerializer
+
+    def get_queryset(self):
+        return Reservation.objects.filter(user=self.request.user)
+
+
+class ReservationUserDetailView(generics.RetrieveAPIView):
+    permission_classes = (permissions.IsAuthenticated,)
+    serializer_class = ReservationUserSerializer
+    lookup_url_kwarg = 'reservation_id'
+
+    def get_queryset(self):
+        return Reservation.objects.filter(user=self.request.user)
