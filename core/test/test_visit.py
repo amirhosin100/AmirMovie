@@ -113,3 +113,12 @@ class TestVisit(TestCase):
         self.assertEqual(self.visit.previous_key, old_key)
         self.assertEqual(self.visit.number_of_visits, 10)
         self.assertEqual(self.visit.number_of_visits_in_previous_month, 10)
+
+    def test_count_visits(self):
+        visits = {
+            "01-03": 10,
+            "01-04": 20,
+            "01-05": 30,
+        }
+        num = self.visit.count_visits(visits)
+        self.assertEqual(num, 60)

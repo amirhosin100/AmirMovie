@@ -58,7 +58,6 @@ class Visit:
             self.previous_key = self._get_latest_key(keys)
             keys.remove(self.previous_key)
 
-
         # check if keys exists
         keys = self._redis.keys(f"{self.prefix}:{self.regex}")
         if keys:
