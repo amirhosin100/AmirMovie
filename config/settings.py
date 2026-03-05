@@ -89,6 +89,14 @@ DATABASES = {
     }
 }
 
+REDIS_DATABASE = {
+    'default': {
+        'LOCATION': '127.0.0.1',
+        'PORT': 6379,
+        'DB': 0,
+    }
+}
+
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
 
@@ -132,7 +140,7 @@ AUTH_USER_MODEL = 'user.User'
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
-        'rest_framework.authentication.BasicAuthentication', # for development
+        'rest_framework.authentication.BasicAuthentication',  # for development
     ),
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.AllowAny',
@@ -141,7 +149,7 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(weeks=5), # for development
+    'ACCESS_TOKEN_LIFETIME': timedelta(weeks=5),  # for development
     'REFRESH_TOKEN_LIFETIME': timedelta(weeks=5),
 }
 
