@@ -19,3 +19,15 @@ class ReservationUserSerializer(serializers.ModelSerializer):
             'code',
             'show_time'
         )
+
+
+class ReservationUserDetailSerializer(ReservationUserSerializer):
+    class Meta(ReservationUserSerializer.Meta):
+        #read only all fields
+        read_only_fields = (
+            'id',
+            'status',
+            'code',
+            'show_time',
+            'seat_number',
+        )

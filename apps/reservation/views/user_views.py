@@ -4,7 +4,8 @@ from rest_framework.response import Response
 from apps.reservation.models import Reservation
 from apps.show_time.models import ShowTime
 from apps.reservation.serializers.user_serializers import (
-    ReservationUserSerializer
+    ReservationUserSerializer,
+    ReservationUserDetailSerializer
 )
 
 
@@ -66,9 +67,44 @@ class ReservationUserCreateView(views.APIView):
         )
 
 
+class ReservationCancelView(views.APIView):
+    permission_classes = (permissions.IsAuthenticated,)
+    serializer_class = ReservationUserDetailSerializer
+
+    def post(self, request, reservation_id):
+        try:
+            reservation = Reservation.objects.get(pk=reservation_id, user=request.user)
+        except Reservation.DoesNotExist:
+            return Response(
+                data={
+                    "detail": "reservation with id %s does not exist" % reservation_id
+                },
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        if reservation.status != Reservation.ReservationStatus.PENDING:
+            return Response(
+                data={
+                    "detail": "you cannot cancel the reservation",
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        reservation.status = Reservation.ReservationStatus.CANCELED
+        reservation.show_time.unreserved_seat(reservation.seat_number)
+        reservation.save()
+
+        return Response(
+            data={
+                "detail": "reservation with id %s has been cancelled" % reservation_id
+            },
+            status=status.HTTP_200_OK
+        )
+
+
 class ReservationUserListView(generics.ListAPIView):
     permission_classes = (permissions.IsAuthenticated,)
-    serializer_class = ReservationUserSerializer
+    serializer_class = ReservationUserDetailSerializer
 
     def get_queryset(self):
         return Reservation.objects.filter(user=self.request.user)
@@ -76,7 +112,7 @@ class ReservationUserListView(generics.ListAPIView):
 
 class ReservationUserDetailView(generics.RetrieveAPIView):
     permission_classes = (permissions.IsAuthenticated,)
-    serializer_class = ReservationUserSerializer
+    serializer_class = ReservationUserDetailSerializer
     lookup_url_kwarg = 'reservation_id'
 
     def get_queryset(self):

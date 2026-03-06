@@ -49,19 +49,38 @@ class ShowTime(BaseModel):
     def __str__(self):
         return f'{self.cinema} - {self.movie} at {self.date}'
 
-    def reserve_seat(self, seat_number):
-        try :
+    def _check_reserve_seat(self, seat_number: int):
+        """
+        Check exist seat.
+        And if seat is reserved, returns True else False
+        :param seat_number:
+        :return:
+        """
+        try:
             seat = self.description['seats'][str(seat_number)]
-        except KeyError :
+        except KeyError:
             raise KeyError("seat with number %s does not exist" % seat_number)
 
         if seat['reserved']:
-            return False
+            return True
+        return False
 
-        self.description['seats'][str(seat_number)]['reserved'] = True
+    def reserve_seat(self, seat_number):
+        # if seat was not reserved
+        if not self._check_reserve_seat(seat_number):
+            self.description['seats'][str(seat_number)]['reserved'] = True
+            self.save()
+            return True
+        return False
+
+    def unreserved_seat(self, seat_number):
+        # check seat exists
+        self._check_reserve_seat(seat_number)
+
+        self.description['seats'][str(seat_number)]['reserved'] = False
         self.save()
-        return True
 
+        return True
 
     def save(self, *args, **kwargs):
         self.empty_seats = self.number_of_normal_seats + self.number_of_vip_seats
