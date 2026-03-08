@@ -19,7 +19,9 @@ class ReservationUserSerializer(serializers.ModelSerializer):
             'id',
             'status',
             'code',
-            'show_time'
+            'show_time',
+            'price',
+            'is_vip',
         )
 
 

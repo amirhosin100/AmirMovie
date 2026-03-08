@@ -15,6 +15,8 @@ class ReservationAdminDetailSerializer(serializers.ModelSerializer):
             'code',
             'pdf_file',
             'description',
+            'price',
+            'is_vip',
             'created_at',
             'updated_at',
         )

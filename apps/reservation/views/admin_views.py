@@ -2,6 +2,7 @@ from rest_framework import generics, permissions, views, status
 from rest_framework.response import Response
 
 from apps.reservation.models import Reservation
+from apps.reservation.schemas import verify_view_schema
 from apps.reservation.serializers.admin_serializer import (
     ReservationAdminDetailSerializer
 )
@@ -23,6 +24,7 @@ class ReservationAdminDetailView(generics.RetrieveAPIView):
 class ReservationVerifyView(views.APIView):
     permission_classes = (permissions.IsAdminUser,)
 
+    @verify_view_schema
     def post(self, request, code):
         try:
             reservation = Reservation.objects.get(code=code)
