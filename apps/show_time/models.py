@@ -84,7 +84,7 @@ class ShowTime(BaseModel):
 
     def save(self, *args, **kwargs):
         # fill description field when object is created
-        if self.pk is None:
+        if not self.description:
             self.empty_seats = self.number_of_normal_seats + self.number_of_vip_seats
 
             self.description['seats'] = {}

@@ -59,7 +59,7 @@ class Reservation(BaseModel):
         return f"{self.user} - {self.show_time}"
 
     def save(self, *args, **kwargs):
-        if self.pk is None:
+        if not self.description:
             self.description['show_time'] = {}
             self.description['show_time']['movie'] = self.show_time.movie.title
             self.description['show_time']['cinema'] = self.show_time.cinema.title

@@ -3,7 +3,7 @@ from rest_framework import serializers
 from apps.reservation.models import Reservation
 
 
-class ReservationAdminSerializer(serializers.ModelSerializer):
+class ReservationAdminDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Reservation
         fields = (
@@ -18,3 +18,5 @@ class ReservationAdminSerializer(serializers.ModelSerializer):
             'created_at',
             'updated_at',
         )
+        #read only all of fields
+        read_only_fields = fields
