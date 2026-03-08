@@ -64,8 +64,8 @@ class ShowTimeCreateSerializer(ShowTimeDetailSerializer):
         )
 
     def validate_number_of_normal_seats(self, value):
-        if value > 200:
-            raise ValidationError("Invalid value for 'number_of_normal_seats' field")
+        if not(200 >= value >= 20) :
+            raise ValidationError("normal_seats should be between 200 and 20")
         return value
 
     def validate_number_of_vip_seats(self, value):

@@ -1,3 +1,5 @@
+from unittest import case
+
 from django.db import models
 from django.utils import timezone
 
@@ -47,22 +49,64 @@ class ShowTime(BaseModel):
     def __str__(self):
         return f'{self.cinema} - {self.movie} at {self.date}'
 
+    def _check_reserve_seat(self, seat_number: int):
+        """
+        Check exist seat.
+        And if seat is reserved, returns True else False
+        :param seat_number:
+        :return:
+        """
+        try:
+            seat = self.description['seats'][str(seat_number)]
+        except KeyError:
+            raise KeyError("seat with number %s does not exist" % seat_number)
+
+        if seat['reserved']:
+            return True
+        return False
+
+    def reserve_seat(self, seat_number):
+        # if seat was not reserved
+        if not self._check_reserve_seat(seat_number):
+            self.description['seats'][str(seat_number)]['reserved'] = True
+            self.save()
+            return True
+        return False
+
+    def unreserved_seat(self, seat_number):
+        # check seat exists
+        self._check_reserve_seat(seat_number)
+
+        self.description['seats'][str(seat_number)]['reserved'] = False
+        self.save()
+
+        return True
+
+    def get_price(self, seat_number):
+        # check seat exists
+        self._check_reserve_seat(seat_number)
+        if self.description['seats'][str(seat_number)]['is_vip']:
+            return True, self.vip_seat_price
+        return False, self.normal_seat_price
+
     def save(self, *args, **kwargs):
-        self.empty_seats = self.number_of_normal_seats + self.number_of_vip_seats
+        # fill description field when object is created
+        if not self.description:
+            self.empty_seats = self.number_of_normal_seats + self.number_of_vip_seats
 
-        self.description['seats'] = {}
-        vs = self.number_of_vip_seats
+            self.description['seats'] = {}
+            vs = self.number_of_vip_seats
 
-        for number in range(vs):
-            self.description['seats'][number + 1] = {
-                "is_vip": True,
-                "reserved": False,
-            }
+            for number in range(vs):
+                self.description['seats'][number + 1] = {
+                    "is_vip": True,
+                    "reserved": False,
+                }
 
-        for number in range(vs, self.empty_seats):
-            self.description['seats'][number + 1] = {
-                "is_vip": False,
-                "reserved": False,
-            }
+            for number in range(vs, self.empty_seats):
+                self.description['seats'][number + 1] = {
+                    "is_vip": False,
+                    "reserved": False,
+                }
 
         super().save(*args, **kwargs)
