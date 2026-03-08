@@ -82,6 +82,13 @@ class ShowTime(BaseModel):
 
         return True
 
+    def get_price(self, seat_number):
+        # check seat exists
+        self._check_reserve_seat(seat_number)
+        if self.description['seats'][str(seat_number)]['is_vip']:
+            return True, self.vip_seat_price
+        return False, self.normal_seat_price
+
     def save(self, *args, **kwargs):
         # fill description field when object is created
         if not self.description:

@@ -8,3 +8,4 @@ from base.base_admin import BaseAdmin
 class ReservationAdmin(BaseAdmin):
     list_display = ('user', 'show_time','code','status')
     list_filter = ('status',)
+    readonly_fields = ('code','price','is_vip','description') + BaseAdmin.readonly_fields

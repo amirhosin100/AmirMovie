@@ -37,6 +37,14 @@ class Reservation(BaseModel):
         blank=True,
     )
 
+    price = models.PositiveIntegerField(
+        default=0,
+    )
+
+    is_vip = models.BooleanField(
+        default=False,
+    )
+
     code = models.CharField(
         max_length=8,
         unique=True,
@@ -63,5 +71,8 @@ class Reservation(BaseModel):
             self.description['show_time'] = {}
             self.description['show_time']['movie'] = self.show_time.movie.title
             self.description['show_time']['cinema'] = self.show_time.cinema.title
+
+        if not self.price:
+            self.is_vip, self.price = self.show_time.get_price(self.seat_number)
 
         super().save(*args, **kwargs)

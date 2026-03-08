@@ -12,6 +12,8 @@ class ReservationUserSerializer(serializers.ModelSerializer):
             'seat_number',
             'status',
             'code',
+            'price',
+            'is_vip'
         )
         read_only_fields = (
             'id',
@@ -30,4 +32,6 @@ class ReservationUserDetailSerializer(ReservationUserSerializer):
             'code',
             'show_time',
             'seat_number',
+            'price',
+            'is_vip',
         )
