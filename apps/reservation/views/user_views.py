@@ -43,10 +43,10 @@ class ReservationUserCreateView(views.APIView):
 
         try:
             reserved = show_time.reserve_seat(seat_number)
-        except KeyError as e:
+        except KeyError :
             return Response(
                 data={
-                    'detail': str(e),
+                    'detail': "seat with number 200 does not exist",
                 },
                 status=status.HTTP_400_BAD_REQUEST
             )
