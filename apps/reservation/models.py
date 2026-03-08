@@ -1,7 +1,7 @@
 from django.db import models
+from utils.code import random_string
 
 from base.base_model import BaseModel
-from utils.code import random_string
 
 
 class Reservation(BaseModel):
@@ -59,9 +59,9 @@ class Reservation(BaseModel):
         return f"{self.user} - {self.show_time}"
 
     def save(self, *args, **kwargs):
-        self.description['show_time'] = {}
-        self.description['show_time']['movie'] = self.show_time.movie.title
-        self.description['show_time']['cinema'] = self.show_time.cinema.title
-        print(self.description)
+        if self.pk is None:
+            self.description['show_time'] = {}
+            self.description['show_time']['movie'] = self.show_time.movie.title
+            self.description['show_time']['cinema'] = self.show_time.cinema.title
 
         super().save(*args, **kwargs)

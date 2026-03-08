@@ -83,21 +83,23 @@ class ShowTime(BaseModel):
         return True
 
     def save(self, *args, **kwargs):
-        self.empty_seats = self.number_of_normal_seats + self.number_of_vip_seats
+        # fill description field when object is created
+        if self.pk is None:
+            self.empty_seats = self.number_of_normal_seats + self.number_of_vip_seats
 
-        self.description['seats'] = {}
-        vs = self.number_of_vip_seats
+            self.description['seats'] = {}
+            vs = self.number_of_vip_seats
 
-        for number in range(vs):
-            self.description['seats'][number + 1] = {
-                "is_vip": True,
-                "reserved": False,
-            }
+            for number in range(vs):
+                self.description['seats'][number + 1] = {
+                    "is_vip": True,
+                    "reserved": False,
+                }
 
-        for number in range(vs, self.empty_seats):
-            self.description['seats'][number + 1] = {
-                "is_vip": False,
-                "reserved": False,
-            }
+            for number in range(vs, self.empty_seats):
+                self.description['seats'][number + 1] = {
+                    "is_vip": False,
+                    "reserved": False,
+                }
 
         super().save(*args, **kwargs)
