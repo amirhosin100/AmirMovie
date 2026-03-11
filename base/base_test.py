@@ -67,3 +67,18 @@ class TestBaseMovie(TestBase):
         )
 
 
+class TestBaseCinema(TestBase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+
+        cls.cinema_1 = Cinema.objects.create(
+            title='cinema_1',
+            description='test cinema_1 description',
+        )
+
+        cls.cinema_2 = Cinema.objects.create(
+            title='cinema_2',
+            description='test cinema_2 description',
+        )
