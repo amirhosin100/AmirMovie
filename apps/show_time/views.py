@@ -40,7 +40,7 @@ class ShowTimeCreateView(views.APIView):
 
         try:
             cinema = Cinema.objects.get(pk=cinema_id)
-        except Movie.DoesNotExist:
+        except Cinema.DoesNotExist:
             return Response(
                 data={
                     "detail": f"Cinema with id {cinema_id} does not exist",

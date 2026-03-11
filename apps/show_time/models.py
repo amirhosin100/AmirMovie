@@ -57,7 +57,7 @@ class ShowTime(BaseModel):
         :return:
         """
         try:
-            seat = self.description['seats'][str(seat_number)]
+            seat = self.description['seats'][seat_number]
         except KeyError:
             raise KeyError("seat with number %s does not exist" % seat_number)
 
@@ -68,7 +68,7 @@ class ShowTime(BaseModel):
     def reserve_seat(self, seat_number):
         # if seat was not reserved
         if not self._check_reserve_seat(seat_number):
-            self.description['seats'][str(seat_number)]['reserved'] = True
+            self.description['seats'][seat_number]['reserved'] = True
             self.save()
             return True
         return False
@@ -77,7 +77,7 @@ class ShowTime(BaseModel):
         # check seat exists
         self._check_reserve_seat(seat_number)
 
-        self.description['seats'][str(seat_number)]['reserved'] = False
+        self.description['seats'][seat_number]['reserved'] = False
         self.save()
 
         return True
@@ -85,7 +85,7 @@ class ShowTime(BaseModel):
     def get_price(self, seat_number):
         # check seat exists
         self._check_reserve_seat(seat_number)
-        if self.description['seats'][str(seat_number)]['is_vip']:
+        if self.description['seats'][seat_number]['is_vip']:
             return True, self.vip_seat_price
         return False, self.normal_seat_price
 

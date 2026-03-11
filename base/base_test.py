@@ -82,3 +82,7 @@ class TestBaseCinema(TestBase):
             title='cinema_2',
             description='test cinema_2 description',
         )
+
+
+class TestBaseShowTime(TestBaseMovie):
+    pass
