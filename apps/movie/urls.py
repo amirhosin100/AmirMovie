@@ -13,7 +13,7 @@ urlpatterns = [
     path(
         'list/',
         MovieListCreateView.as_view(http_method_names=['get']),
-        name='list-create'
+        name='list'
     ),
     path(
         'create/',

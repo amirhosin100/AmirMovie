@@ -1,6 +1,7 @@
-from rest_framework import generics, views, permissions
+from rest_framework import generics, views, permissions, status
 from rest_framework.response import Response
 from django.db.models import Prefetch
+import logging
 
 from apps.movie.models import Genre, Movie
 from core.permissions.common_permissions import IsAdminOrReadOnly
@@ -13,24 +14,26 @@ from apps.movie.serializers import (
     GenreDetailSerializer,
 )
 
+logger = logging.getLogger(__name__)
+
 
 class GenreListCreateView(generics.ListCreateAPIView):
     queryset = Genre.objects.all()
     serializer_class = GenreListCreateSerializer
-    permissions_classes = (IsAdminOrReadOnly,)
+    permission_classes = (IsAdminOrReadOnly,)
 
 
 class GenreRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
     lookup_url_kwarg = 'genre_id'
     queryset = Genre.objects.all()
     serializer_class = GenreDetailSerializer
-    permissions_classes = (IsAdminOrReadOnly,)
+    permission_classes = (IsAdminOrReadOnly,)
 
 
 class MovieListCreateView(generics.ListCreateAPIView):
     queryset = Movie.objects.prefetch_related('genres')
     serializer_class = MovieSerializer
-    permissions_classes = (IsAdminOrReadOnly,)
+    permission_classes = (IsAdminOrReadOnly,)
 
 
 class MovieUpdateDestroyView(generics.GenericAPIView,
@@ -38,7 +41,7 @@ class MovieUpdateDestroyView(generics.GenericAPIView,
                              generics.mixins.DestroyModelMixin):
     queryset = Movie.objects.all()
     serializer_class = MovieSerializer
-    permissions_classes = (permissions.IsAdminUser,)
+    permission_classes = (permissions.IsAdminUser,)
     lookup_url_kwarg = 'movie_id'
 
     def put(self, request, *args, **kwargs):
@@ -52,16 +55,25 @@ class MovieUpdateDestroyView(generics.GenericAPIView,
 
 
 class MovieRetrieveView(views.APIView):
-    permissions_classes = (permissions.AllowAny,)
+    permission_classes = (permissions.AllowAny,)
 
     @movie_detail_schema
     def get(self, request, movie_id):
-        movie = Movie.objects.prefetch_related(
-            Prefetch(
-                'show_times',
-                queryset=ShowTime.objects.select_related('cinema')
+        try:
+            movie = Movie.objects.prefetch_related(
+                Prefetch(
+                    'show_times',
+                    queryset=ShowTime.objects.select_related('cinema')
+                )
+            ).get(pk=movie_id)
+        except Movie.DoesNotExist:
+            logger.error("movie with id %s dose not exist" % movie_id)
+            return Response(
+                data={
+                    "detail": "movie with id %s dose not exist" % movie_id
+                },
+                status=status.HTTP_404_NOT_FOUND
             )
-        ).get(pk=movie_id)
 
         serializer = MovieDetailSerializer(movie)
 
