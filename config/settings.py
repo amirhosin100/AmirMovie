@@ -9,6 +9,7 @@ https://docs.djangoproject.com/en/6.0/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
+import os
 from datetime import timedelta
 from pathlib import Path
 
@@ -48,6 +49,9 @@ INSTALLED_APPS = [
     'drf_spectacular_sidecar',
     # testing
     'silk',
+    # elastic-search
+    'django_elasticsearch_dsl',
+    'django_elasticsearch_dsl_drf',
 ]
 
 MIDDLEWARE = [
@@ -166,4 +170,16 @@ SPECTACULAR_SETTINGS = {
     'SWAGGER_UI_FAVICON_HREF': 'SIDECAR',
     'REDOC_DIST': 'SIDECAR',
 
+}
+
+# elastic search configurations
+ELASTIC_USER = os.getenv('ELASTIC_USER')
+ELASTIC_PASSWORD = os.getenv('ELASTIC_PASSWORD')
+
+ELASTICSEARCH_DSL = {
+    'default': {
+        'hosts': f'https://{ELASTIC_USER}:{ELASTIC_PASSWORD}@localhost:9200',
+        'verify_certs': False,
+        'ssl_show_warn': False,
+    },
 }

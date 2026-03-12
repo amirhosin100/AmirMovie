@@ -4,7 +4,8 @@ from .views import (
     GenreRetrieveUpdateDestroyView,
     MovieUpdateDestroyView,
     MovieRetrieveView,
-    MovieListCreateView
+    MovieCreateView,
+    MovieListView
 )
 
 app_name = 'movie'
@@ -12,12 +13,12 @@ app_name = 'movie'
 urlpatterns = [
     path(
         'list/',
-        MovieListCreateView.as_view(http_method_names=['get']),
+        MovieListView.as_view(),
         name='list-create'
     ),
     path(
         'create/',
-        MovieListCreateView.as_view(http_method_names=['post']),
+        MovieCreateView.as_view(),
         name='create',
     ),
     path(

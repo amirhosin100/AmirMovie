@@ -1,11 +1,12 @@
-from rest_framework import generics, views, permissions
+from rest_framework import generics, views, permissions, status
 from rest_framework.response import Response
 from django.db.models import Prefetch
 
 from apps.movie.models import Genre, Movie
+from apps.movie.documents import MovieDocument
+from apps.movie.schemas import movie_detail_schema
 from core.permissions.common_permissions import IsAdminOrReadOnly
 from apps.show_time.models import ShowTime
-from apps.movie.schemas import movie_detail_schema
 from apps.movie.serializers import (
     MovieSerializer,
     MovieDetailSerializer,
@@ -17,20 +18,61 @@ from apps.movie.serializers import (
 class GenreListCreateView(generics.ListCreateAPIView):
     queryset = Genre.objects.all()
     serializer_class = GenreListCreateSerializer
-    permissions_classes = (IsAdminOrReadOnly,)
+    permission_classes = (IsAdminOrReadOnly,)
 
 
 class GenreRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
     lookup_url_kwarg = 'genre_id'
     queryset = Genre.objects.all()
     serializer_class = GenreDetailSerializer
-    permissions_classes = (IsAdminOrReadOnly,)
+    permission_classes = (IsAdminOrReadOnly,)
 
 
-class MovieListCreateView(generics.ListCreateAPIView):
+class MovieCreateView(generics.CreateAPIView):
     queryset = Movie.objects.prefetch_related('genres')
     serializer_class = MovieSerializer
-    permissions_classes = (IsAdminOrReadOnly,)
+    permission_classes = (IsAdminOrReadOnly,)
+
+
+class MovieListView(views.APIView):
+    serializer_class = MovieSerializer
+    document = MovieDocument
+    permission_classes = (permissions.AllowAny,)
+
+    def get(self, request):
+        data = []
+        if search_query := self.request.GET.get('q'):
+            query_set = self.document.search().query(
+                'multi_match',
+                query=search_query,
+                fields=('title',),
+                fuzziness=2,
+            )
+            for result in query_set:
+                row = {
+                    "id": result.meta.id,
+                    "title": result.title,
+                    "description": result.description,
+                    "poster": result.poster,
+                    "genres": [],
+                }
+                for genre in result.genres:
+                    row["genres"].append(
+                        {
+                            "id":genre.id,
+                            "title":genre.title,
+                        }
+                    )
+                data.append(row)
+        else:
+            query_set = Movie.objects.prefetch_related('genres')
+            serializer = MovieSerializer(query_set, many=True)
+            data = serializer.data
+
+        return Response(
+            data=data,
+            status=status.HTTP_200_OK,
+        )
 
 
 class MovieUpdateDestroyView(generics.GenericAPIView,
@@ -38,7 +80,7 @@ class MovieUpdateDestroyView(generics.GenericAPIView,
                              generics.mixins.DestroyModelMixin):
     queryset = Movie.objects.all()
     serializer_class = MovieSerializer
-    permissions_classes = (permissions.IsAdminUser,)
+    permission_classes = (permissions.IsAdminUser,)
     lookup_url_kwarg = 'movie_id'
 
     def put(self, request, *args, **kwargs):
@@ -52,7 +94,7 @@ class MovieUpdateDestroyView(generics.GenericAPIView,
 
 
 class MovieRetrieveView(views.APIView):
-    permissions_classes = (permissions.AllowAny,)
+    permission_classes = (permissions.AllowAny,)
 
     @movie_detail_schema
     def get(self, request, movie_id):
