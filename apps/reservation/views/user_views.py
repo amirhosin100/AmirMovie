@@ -91,7 +91,7 @@ class ReservationCancelView(views.APIView):
             )
 
         reservation.status = Reservation.ReservationStatus.CANCELED
-        reservation.show_time.unreserved_seat(reservation.seat_number)
+        #unreserved seat is automatically done by signals
         reservation.save()
 
         return Response(
