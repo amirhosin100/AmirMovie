@@ -40,13 +40,12 @@ class ReservationUserCreateView(views.APIView):
         serializer.is_valid(raise_exception=True)
 
         seat_number = serializer.validated_data['seat_number']
-
         try:
             reserved = show_time.reserve_seat(seat_number)
         except KeyError :
             return Response(
                 data={
-                    'detail': "seat with number 200 does not exist",
+                    'detail': f"seat with number of {seat_number} does not exist",
                 },
                 status=status.HTTP_400_BAD_REQUEST
             )

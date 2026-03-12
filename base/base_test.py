@@ -6,6 +6,7 @@ from django.conf import settings
 
 from apps.cinema.models import Cinema
 from apps.movie.models import Movie, Genre
+from apps.reservation.models import Reservation
 from apps.user.models import User
 from apps.show_time.models import ShowTime
 
@@ -86,3 +87,19 @@ class TestBaseCinema(TestBase):
 
 class TestBaseShowTime(TestBaseMovie):
     pass
+
+
+class TestBaseReservation(TestBaseShowTime):
+    def setUp(self):
+        super().setUp()
+        self.other_user = User.objects.create_user(username='other_user')
+        self.reservation = Reservation.objects.create(
+            user=self.normal_user,
+            show_time=self.show_time,
+            seat_number=1,
+        )
+        self.other_reservation = Reservation.objects.create(
+            user=self.other_user,
+            show_time=self.show_time,
+            seat_number=2,
+        )

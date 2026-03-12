@@ -49,7 +49,7 @@ class ShowTime(BaseModel):
     def __str__(self):
         return f'{self.cinema} - {self.movie} at {self.date}'
 
-    def _check_reserve_seat(self, seat_number: int):
+    def _check_reserve_seat(self, seat_number: str):
         """
         Check exist seat.
         And if seat is reserved, returns True else False
@@ -65,7 +65,8 @@ class ShowTime(BaseModel):
             return True
         return False
 
-    def reserve_seat(self, seat_number):
+    def reserve_seat(self, seat_number: str):
+        seat_number = str(seat_number)
         # if seat was not reserved
         if not self._check_reserve_seat(seat_number):
             self.description['seats'][seat_number]['reserved'] = True
@@ -74,6 +75,7 @@ class ShowTime(BaseModel):
         return False
 
     def unreserved_seat(self, seat_number):
+        seat_number = str(seat_number)
         # check seat exists
         self._check_reserve_seat(seat_number)
 
@@ -83,6 +85,7 @@ class ShowTime(BaseModel):
         return True
 
     def get_price(self, seat_number):
+        seat_number = str(seat_number)
         # check seat exists
         self._check_reserve_seat(seat_number)
         if self.description['seats'][seat_number]['is_vip']:
@@ -98,13 +101,13 @@ class ShowTime(BaseModel):
             vs = self.number_of_vip_seats
 
             for number in range(vs):
-                self.description['seats'][number + 1] = {
+                self.description['seats'][str(number + 1)] = {
                     "is_vip": True,
                     "reserved": False,
                 }
 
             for number in range(vs, self.empty_seats):
-                self.description['seats'][number + 1] = {
+                self.description['seats'][str(number + 1)] = {
                     "is_vip": False,
                     "reserved": False,
                 }

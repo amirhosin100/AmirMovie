@@ -1,4 +1,5 @@
 from django.urls import reverse
+from django.core.management import call_command
 from rest_framework import status
 from uuid import uuid4
 from base.base_test import TestBaseMovie
@@ -42,6 +43,16 @@ class TestMovieListView(TestBase):
 
         assert response.status_code == status.HTTP_200_OK
         assert len(response.data) == 2
+
+    def test_search(self):
+        call_command("search_index", "--rebuild", "-f")
+        response = self.client.get(
+            self.list_url,
+            query_params={"q": self.first_movie_with_genre.title},
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert len(response.data) == 1
+        assert len(response.data[0]["genres"]) == 2
 
 
 class TestMovieCreateView(TestBase):

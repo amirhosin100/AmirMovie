@@ -8,17 +8,17 @@ class TestShowTimeModel(TestBaseShowTime):
         with self.assertRaises(KeyError):
             self.show_time.reserve_seat(num_of_seats + 1)
 
-        assert self.show_time.reserve_seat(10)
-        assert not self.show_time.reserve_seat(10)
-        assert self.show_time.description["seats"][10]["reserved"] == True
+        assert self.show_time.reserve_seat("10")
+        assert not self.show_time.reserve_seat("10")
+        assert self.show_time.description["seats"]["10"]["reserved"] == True
 
-        assert self.show_time.unreserved_seat(10)
-        assert self.show_time.description["seats"][10]["reserved"] == False
-        assert self.show_time.reserve_seat(10)
+        assert self.show_time.unreserved_seat("10")
+        assert self.show_time.description["seats"]["10"]["reserved"] == False
+        assert self.show_time.reserve_seat("10")
 
     def test_get_price_method(self):
-        vip_seat = 1
-        normal_seat = 50
+        vip_seat = '1'
+        normal_seat = '50'
 
         is_vip, price = self.show_time.get_price(vip_seat)
         assert is_vip
@@ -43,13 +43,13 @@ class TestShowTimeModel(TestBaseShowTime):
         assert len(show_time.description["seats"]) == num_of_seats
 
         for i in range(num_of_seats):
-            assert show_time.description["seats"][i + 1]["reserved"] == False
+            assert show_time.description["seats"][str(i + 1)]["reserved"] == False
             if i < 10:
-                assert show_time.description["seats"][i + 1]["is_vip"]
+                assert show_time.description["seats"][str(i + 1)]["is_vip"]
             else:
-                assert not show_time.description["seats"][i + 1]["is_vip"]
+                assert not show_time.description["seats"][str(i + 1)]["is_vip"]
 
 
-        show_time.description["seats"][10]["reserved"] = True
+        show_time.description["seats"]["10"]["reserved"] = True
         show_time.save()
-        assert show_time.description["seats"][10]["reserved"]
+        assert show_time.description["seats"]["10"]["reserved"]

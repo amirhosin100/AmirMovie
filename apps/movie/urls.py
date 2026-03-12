@@ -14,7 +14,7 @@ urlpatterns = [
     path(
         'list/',
         MovieListView.as_view(),
-        name='list-create'
+        name='list'
     ),
     path(
         'create/',

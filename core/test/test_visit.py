@@ -1,5 +1,3 @@
-from pprint import pformat
-
 from core.redis.number_of_visits import Visit
 from unittest import TestCase, mock
 import datetime
