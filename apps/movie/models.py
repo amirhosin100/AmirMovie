@@ -23,6 +23,8 @@ class Movie(BaseModel):
     cinemas = models.ManyToManyField(
         to='cinema.Cinema',
         through='show_time.ShowTime',
+        blank=True,
+        null=True,
     )
 
     genres = models.ManyToManyField(

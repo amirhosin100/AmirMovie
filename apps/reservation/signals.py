@@ -12,7 +12,10 @@ def reservation_delete(sender, instance, **kwargs):
 @receiver(post_save, sender=Reservation)
 def reservation_save(sender, instance, created, **kwargs):
     if created:
-        instance.show_time.reserve_seat(instance.seat_number)
+        try:
+            instance.show_time.reserve_seat(instance.seat_number)
+        finally:
+            pass
 
     if instance.status == Reservation.ReservationStatus.CANCELED:
         instance.show_time.unreserved_seat(instance.seat_number)

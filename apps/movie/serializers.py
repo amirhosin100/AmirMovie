@@ -1,5 +1,4 @@
 from rest_framework import serializers
-from drf_spectacular.utils import extend_schema_field
 
 from apps.movie.models import Genre, Movie
 from apps.cinema.serializers import CinemaDetailSerializer
@@ -28,7 +27,10 @@ class MovieSerializer(serializers.ModelSerializer):
             'genres',
             'description',
         )
-        read_only_fields = ('id',)
+        read_only_fields = (
+            'id',
+            'genres',
+        )
 
 
 class GenreDetailSerializer(serializers.ModelSerializer):

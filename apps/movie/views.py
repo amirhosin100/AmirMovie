@@ -1,18 +1,22 @@
 from rest_framework import generics, views, permissions, status
 from rest_framework.response import Response
 from django.db.models import Prefetch
+import logging
 
 from apps.movie.models import Genre, Movie
 from apps.movie.documents import MovieDocument
 from apps.movie.schemas import movie_detail_schema
 from core.permissions.common_permissions import IsAdminOrReadOnly
 from apps.show_time.models import ShowTime
+from apps.movie.schemas import movie_detail_schema
 from apps.movie.serializers import (
     MovieSerializer,
     MovieDetailSerializer,
     GenreListCreateSerializer,
     GenreDetailSerializer,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class GenreListCreateView(generics.ListCreateAPIView):
@@ -98,12 +102,21 @@ class MovieRetrieveView(views.APIView):
 
     @movie_detail_schema
     def get(self, request, movie_id):
-        movie = Movie.objects.prefetch_related(
-            Prefetch(
-                'show_times',
-                queryset=ShowTime.objects.select_related('cinema')
+        try:
+            movie = Movie.objects.prefetch_related(
+                Prefetch(
+                    'show_times',
+                    queryset=ShowTime.objects.select_related('cinema')
+                )
+            ).get(pk=movie_id)
+        except Movie.DoesNotExist:
+            logger.error("movie with id %s dose not exist" % movie_id)
+            return Response(
+                data={
+                    "detail": "movie with id %s dose not exist" % movie_id
+                },
+                status=status.HTTP_404_NOT_FOUND
             )
-        ).get(pk=movie_id)
 
         serializer = MovieDetailSerializer(movie)
 
