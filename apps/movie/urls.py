@@ -49,17 +49,17 @@ urlpatterns = [
         name='genre-create'
     ),
     path(
-        'genre/<str:movie_id>/update/',
+        'genre/<str:genre_id>/update/',
         GenreRetrieveUpdateDestroyView.as_view(http_method_names=['put', 'patch']),
         name='genre-update'
     ),
     path(
-        'genre/<str:movie_id>/delete/',
+        'genre/<str:genre_id>/delete/',
         GenreRetrieveUpdateDestroyView.as_view(http_method_names=['delete']),
         name='genre-delete'
     ),
     path(
-        'genre/<str:movie_id>/retrieve/',
+        'genre/<str:genre_id>/retrieve/',
         GenreRetrieveUpdateDestroyView.as_view(http_method_names=['get']),
         name='genre-retrieve'
     ),

@@ -4,7 +4,7 @@ from rest_framework import status
 from uuid import uuid4
 from base.base_test import TestBaseMovie
 from utils.image import create_image
-from apps.movie.models import Movie
+from apps.movie.models import Movie, Genre
 
 
 class TestBase(TestBaseMovie):
@@ -31,7 +31,7 @@ class TestBase(TestBaseMovie):
         cls.genre_delete_url = lambda genre_id: reverse("movie:genre-delete", args=(genre_id,))
 
         cls.genre_data = {
-            "title": "genre title",
+            "title": "genre title testing",
         }
 
 
@@ -194,3 +194,127 @@ class TestMovieDetailView(TestBase):
         assert response.status_code == status.HTTP_200_OK
         assert response.data["title"] == self.second_movie_without_genre.title
         assert len(response.data["genres"]) == 0
+
+
+class TestGenreListView(TestBase):
+    def test_correct_request(self):
+        response = self.client.get(
+            self.genre_list_url,
+        )
+        assert response.status_code == status.HTTP_200_OK
+
+
+class TestGenreDetailView(TestBase):
+    def test_with_correct_request(self):
+        response = self.client.get(
+            self.genre_retrieve_url(self.first_genre.id),
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert "movies" in response.data
+
+    def test_with_incorrect_genre_id(self):
+        response = self.client.get(
+            self.genre_retrieve_url(uuid4()),
+        )
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+
+class TestGenreCreateView(TestBase):
+    def test_with_anonymous_user(self):
+        response = self.client.post(
+            self.genre_create_url,
+            self.genre_data,
+        )
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+        assert Genre.objects.count() == 2
+
+    def test_with_normal_user(self):
+        self.client.force_authenticate(self.normal_user)
+        response = self.client.post(
+            self.genre_create_url,
+            self.genre_data,
+        )
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert Genre.objects.count() == 2
+
+    def test_with_super_user(self):
+        self.client.force_authenticate(self.super_user)
+        response = self.client.post(
+            self.genre_create_url,
+            self.genre_data,
+        )
+        assert response.status_code == status.HTTP_201_CREATED
+        assert Genre.objects.count() == 3
+
+
+class TestGenreUpdateView(TestBase):
+    def test_with_anonymous_user(self):
+        response = self.client.put(
+            self.genre_update_url(self.first_genre.id),
+            self.genre_data,
+        )
+        self.first_genre.refresh_from_db()
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+        assert self.first_genre.title != self.data["title"]
+
+    def test_with_normal_user(self):
+        self.client.force_authenticate(self.normal_user)
+        response = self.client.put(
+            self.genre_update_url(self.first_genre.id),
+            self.genre_data,
+        )
+        self.first_genre.refresh_from_db()
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert self.first_genre.title != self.data["title"]
+
+    def test_with_super_user(self):
+        self.client.force_authenticate(self.super_user)
+        response = self.client.put(
+            self.genre_update_url(self.first_genre.id),
+            self.genre_data,
+        )
+        self.first_genre.refresh_from_db()
+        assert response.status_code == status.HTTP_200_OK
+        assert self.first_genre.title == self.genre_data["title"]
+
+    def test_with_incorrect_genre_id(self):
+        self.client.force_authenticate(self.super_user)
+        response = self.client.put(
+            self.genre_update_url(uuid4()),
+            self.genre_data,
+        )
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+
+class TestGenreDeleteView(TestBase):
+    def test_with_anonymous_user(self):
+        response = self.client.delete(
+            self.genre_delete_url(self.first_genre.id),
+            self.genre_data,
+        )
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+        assert Genre.objects.count() == 2
+
+    def test_with_normal_user(self):
+        self.client.force_authenticate(self.normal_user)
+        response = self.client.delete(
+            self.genre_delete_url(self.first_genre.id),
+            self.genre_data,
+        )
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert Genre.objects.count() == 2
+
+    def test_with_super_user(self):
+        self.client.force_authenticate(self.super_user)
+        response = self.client.delete(
+            self.genre_delete_url(self.first_genre.id),
+            self.genre_data,
+        )
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+        assert Genre.objects.count() == 1
+
+    def test_with_incorrect_genre_id(self):
+        self.client.force_authenticate(self.super_user)
+        response = self.client.delete(
+            self.genre_delete_url(uuid4()),
+            self.genre_data,
+        )
+        assert response.status_code == status.HTTP_404_NOT_FOUND

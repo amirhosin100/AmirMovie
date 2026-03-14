@@ -27,7 +27,7 @@ class GenreListCreateView(generics.ListCreateAPIView):
 
 class GenreRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
     lookup_url_kwarg = 'genre_id'
-    queryset = Genre.objects.all()
+    queryset = Genre.objects.prefetch_related("movies")
     serializer_class = GenreDetailSerializer
     permission_classes = (IsAdminOrReadOnly,)
 
