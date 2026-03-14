@@ -38,7 +38,7 @@ class TestVisit(TestCase):
 
     def test_without_key_in_redis(self):
         self.assertEqual(f"{self.example_prefix}:{self.str_now}_{self.str_after_one_month}",
-                         self.visit.main_key)
+                         self.visit._main_key)
         self.assertEqual(0, self.visit.visits[self.md_now])
         for i in range(5):
             self.visit.add_visit()
@@ -65,19 +65,19 @@ class TestVisit(TestCase):
 
         self.visit.delete_all_keys()
         self.visit._redis.hset(main_key_mock, self.md_yesterday, 10)
-        self.assertIsNone(self.visit.previous_key)
+        self.assertIsNone(self.visit._previous_key)
 
         # changed keys
         self.visit._set_main_key()
         self.assertEqual(self.visit.visits_in_previous_month[self.md_yesterday], 10)
         self.assertEqual(self.visit.visits[self.md_now], 0)
-        self.assertIsNotNone(self.visit.previous_key)
+        self.assertIsNotNone(self.visit._previous_key)
         self.assertEqual(
             f"{self.example_prefix}:{(self.now - datetime.timedelta(days=30)).strftime("%Y-%m-%d")}_{self.str_yesterday}",
-            self.visit.previous_key
+            self.visit._previous_key
         )
         self.assertEqual(f"{self.example_prefix}:{self.str_now}_{self.str_after_one_month}",
-                         self.visit.main_key)
+                         self.visit._main_key)
 
         self.visit.add_visit()
         self.assertEqual(self.visit.visits[self.md_now], 1)
@@ -89,14 +89,14 @@ class TestVisit(TestCase):
         self.visit.delete_all_keys()
         keys = list(self.make_keys(2, 30))
 
-        self.assertIsNone(self.visit.previous_key)
+        self.assertIsNone(self.visit._previous_key)
         self.visit._set_main_key()
-        self.assertIsNotNone(self.visit.previous_key)
+        self.assertIsNotNone(self.visit._previous_key)
         self.assertEqual(f"{self.example_prefix}:{self.str_now}_{self.str_after_one_month}",
-                         self.visit.main_key)
+                         self.visit._main_key)
         self.assertEqual(
             f"{self.example_prefix}:{(self.now - datetime.timedelta(days=30)).strftime("%Y-%m-%d")}_{self.str_yesterday}",
-            self.visit.previous_key
+            self.visit._previous_key
         )
 
     def test_with_two_keys(self):
@@ -105,10 +105,10 @@ class TestVisit(TestCase):
         new_key = keys[0]
         old_key = keys[1]
 
-        self.assertIsNone(self.visit.previous_key)
+        self.assertIsNone(self.visit._previous_key)
         self.visit._set_main_key()
-        self.assertEqual(self.visit.main_key, new_key)
-        self.assertEqual(self.visit.previous_key, old_key)
+        self.assertEqual(self.visit._main_key, new_key)
+        self.assertEqual(self.visit._previous_key, old_key)
         self.assertEqual(self.visit.number_of_visits, 10)
         self.assertEqual(self.visit.number_of_visits_in_previous_month, 10)
 
@@ -120,3 +120,22 @@ class TestVisit(TestCase):
         }
         num = self.visit.count_visits(visits)
         self.assertEqual(num, 60)
+
+    def test_order_method(self):
+        keys = self.visit._redis.hgetall(self.visit._main_key)
+        self.assertEqual(len(keys), 1)
+
+        self.visit.add_visit()
+        self.visit.order_key("main")
+
+        # test isn't changed data
+        start_date, end_date = self.visit.get_start_and_end_date(self.visit._main_key)
+        date_formatted = start_date.strftime("%m-%d")
+        value = int(self.visit._redis.hget(self.visit._main_key, date_formatted).decode("utf-8"))
+        self.assertEqual(value, 1)
+
+        # test exist all keys
+        while start_date <= end_date:
+            date_formatted = start_date.strftime("%m-%d")
+            self.assertTrue(self.visit._redis.hexists(self.visit._main_key, date_formatted))
+            start_date += datetime.timedelta(days=1)

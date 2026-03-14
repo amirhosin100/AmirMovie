@@ -9,32 +9,32 @@ class Visit:
         self.date_regex = "[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]"
         self.regex = rf"{self.date_regex}_{self.date_regex}"
 
-        self.previous_key = None
-        self.main_key = None
+        self._previous_key = None
+        self._main_key = None
         self.today_key = datetime.now().strftime("%m-%d")
         self.prefix = prefix
 
         self._set_main_key()
 
     def add_visit(self):
-        number = self._redis.hget(self.main_key, self.today_key)
+        number = self._redis.hget(self._main_key, self.today_key)
         if number:
             number = int(number)
-            self._redis.hset(self.main_key, self.today_key, number + 1)
+            self._redis.hset(self._main_key, self.today_key, number + 1)
         else:
-            self._redis.hset(self.main_key, self.today_key, 1)
+            self._redis.hset(self._main_key, self.today_key, 1)
 
         return True
 
     @property
     def visits(self):
-        visits = self._get_all_visits(self.main_key)
+        visits = self._get_all_visits(self._main_key)
         return visits
 
     @property
     def visits_in_previous_month(self):
-        if self.previous_key:
-            visits = self._get_all_visits(self.previous_key)
+        if self._previous_key:
+            visits = self._get_all_visits(self._previous_key)
             return visits
         return False
 
@@ -53,17 +53,17 @@ class Visit:
     def _set_main_key(self):
 
         def set_main_and_previous_key():
-            self.main_key = self._get_latest_key(keys)
-            keys.remove(self.main_key)
-            self.previous_key = self._get_latest_key(keys)
-            keys.remove(self.previous_key)
+            self._main_key = self._get_latest_key(keys)
+            keys.remove(self._main_key)
+            self._previous_key = self._get_latest_key(keys)
+            keys.remove(self._previous_key)
 
         # check if keys exists
         keys = self._redis.keys(f"{self.prefix}:{self.regex}")
         if keys:
             keys = self._decode_keys(keys)
             if len(keys) == 1:
-                self.main_key = keys[0]
+                self._main_key = keys[0]
 
             elif len(keys) == 2:
                 set_main_and_previous_key()
@@ -73,10 +73,10 @@ class Visit:
                 self._redis.delete(*keys)
 
         else:
-            self.main_key = self._create_new_key()
+            self._main_key = self._create_new_key()
 
         # check expire key
-        if self._check_expired_key(self.main_key):
+        if self._check_expired_key(self._main_key):
             self._create_new_key()
             self._set_main_key()
 
@@ -123,6 +123,23 @@ class Visit:
 
         return True
 
+    def order_key(self, key: str):
+        if key == "main":
+            key = self._main_key
+        elif key == "old":
+            key = self._previous_key
+        else:
+            raise ValueError("key must be 'main' or 'old'")
+
+        if key:
+            start_date, end_date = self.get_start_and_end_date(key)
+            while start_date <= end_date:
+                date_formatted = start_date.strftime("%m-%d")
+                if not self._redis.hget(key, date_formatted):
+                    self._redis.hset(key, date_formatted, 0)
+
+                start_date += timedelta(days=1)
+
     @staticmethod
     def _decode_keys(keys):
         if not keys:
@@ -137,3 +154,12 @@ class Visit:
             number += value
 
         return number
+
+    @staticmethod
+    def get_start_and_end_date(key):
+        times = key.split(':')[1]
+        times = times.split('_')
+        times = [datetime.strptime(time, "%Y-%m-%d") for time in times]
+        start_time, end_time = times
+
+        return start_time, end_time
