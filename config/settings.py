@@ -25,7 +25,9 @@ SECRET_KEY = 'django-insecure-(o+l^00kx8)kbqbe^vhdvn@7@mu@p+cekvyanm-kbcn!-j%(!*
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    "amirmovie.onrender.com",
+]
 
 # Application definition
 
