@@ -3,7 +3,7 @@ A movie reservation API system with Django.
 
 
 ### Dependencies:
-- Yython
+- Python
 - PostgreSQL
 - Elastic Search
 
